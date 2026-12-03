@@ -1,0 +1,2302 @@
+{
+  "datasets": [
+    {
+      "name": "13c5f03b",
+      "displayName": "gold_delivery_performance",
+      "config": {
+        "version": "1.1",
+        "source": "logistics.default.gold_delivery_performance",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          },
+          {
+            "name": "on_time_rate_pct",
+            "expr": "ROUND(SUM(`on_time_deliveries`) / NULLIF(SUM(`delivered_deliveries`), 0) * 100, 2)",
+            "displayName": "On-time Rate %",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "name": "avg_delay_min",
+            "expr": "ROUND(SUM(`total_delay_minutes`) / NULLIF(SUM(`late_deliveries`), 0), 2)",
+            "displayName": "Average Delay Minutes",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "28ec5f1c",
+      "displayName": "gold_driver_performance",
+      "config": {
+        "version": "1.1",
+        "source": "logistics.default.gold_driver_performance",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count"
+          },
+          {
+            "name": "drivers_below_70_ontime",
+            "expr": "COUNT(DISTINCT CASE WHEN `on_time_rate_percentage` < 70 THEN `driver_id` END)",
+            "displayName": "Drivers Below 70% On-time"
+          }
+        ]
+      }
+    },
+    {
+      "name": "1617dc56",
+      "displayName": "gold_route_performance",
+      "config": {
+        "version": "1.1",
+        "source": "logistics.default.gold_route_performance",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count"
+          }
+        ]
+      }
+    },
+    {
+      "name": "cf9f1d85",
+      "displayName": "gold_vehicle_performance",
+      "config": {
+        "version": "1.1",
+        "source": "logistics.default.gold_vehicle_performance",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all",
+            "displayName": "Count"
+          },
+          {
+            "name": "on_time_rate_pct",
+            "expr": "ROUND(SUM(`on_time_deliveries`) / NULLIF(SUM(`delivered_deliveries`), 0) * 100, 2)",
+            "displayName": "On-time Rate %",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          },
+          {
+            "name": "avg_load_utilization_pct",
+            "expr": "ROUND(AVG(`avg_load_utilization_percentage`), 2)",
+            "displayName": "Average Load Utilization %",
+            "format": {
+              "type": "number",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 2.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "delay_reasons",
+      "displayName": "Delay Reasons Breakdown",
+      "config": {
+        "version": "1.1",
+        "source": "SELECT dispatch_date, origin_hub_id, origin_hub_name, route_type, 'Traffic' AS delay_reason, delayed_by_traffic AS delay_count\nFROM logistics.default.gold_delivery_performance\nUNION ALL\nSELECT dispatch_date, origin_hub_id, origin_hub_name, route_type, 'Weather' AS delay_reason, delayed_by_weather\nFROM logistics.default.gold_delivery_performance\nUNION ALL\nSELECT dispatch_date, origin_hub_id, origin_hub_name, route_type, 'Breakdown' AS delay_reason, delayed_by_breakdown\nFROM logistics.default.gold_delivery_performance\nUNION ALL\nSELECT dispatch_date, origin_hub_id, origin_hub_name, route_type, 'Customer' AS delay_reason, delayed_by_customer\nFROM logistics.default.gold_delivery_performance\nUNION ALL\nSELECT dispatch_date, origin_hub_id, origin_hub_name, route_type, 'Address' AS delay_reason, delayed_by_address\nFROM logistics.default.gold_delivery_performance",
+        "dimensions": [
+          {
+            "expr": "source.*"
+          }
+        ],
+        "measures": [
+          {
+            "name": "count",
+            "expr": "COUNT(*)",
+            "displayName": "Count",
+            "comment": "Represents the total number of rows in the dataset. Use this measure to count all"
+          }
+        ]
+      }
+    }
+  ],
+  "pages": [
+    {
+      "name": "0e21f155",
+      "displayName": "Delivery Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_total_deliveries",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "13c5f03b",
+                  "fields": [
+                    {
+                      "name": "sum(total_deliveries)",
+                      "expression": "SUM(`total_deliveries`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Deliveries"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(total_deliveries)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1B2A4A",
+                "dark": "#1B2A4A"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_on_time_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "13c5f03b",
+                  "fields": [
+                    {
+                      "name": "measure(on_time_rate_pct)",
+                      "expression": "MEASURE(`on_time_rate_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "On-time Rate %"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(on_time_rate_pct)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#2457C5",
+                "dark": "#2457C5"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_late_deliveries",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "13c5f03b",
+                  "fields": [
+                    {
+                      "name": "sum(late_deliveries)",
+                      "expression": "SUM(`late_deliveries`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Late Deliveries"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(late_deliveries)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#F97316",
+                "dark": "#F97316"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_avg_delay",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "13c5f03b",
+                  "fields": [
+                    {
+                      "name": "measure(avg_delay_min)",
+                      "expression": "MEASURE(`avg_delay_min`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average Delay Minutes"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(avg_delay_min)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }} min"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#0E9594",
+                "dark": "#0E9594"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "daily_ontime_trend",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "13c5f03b",
+                  "fields": [
+                    {
+                      "name": "dispatch_date",
+                      "expression": "`dispatch_date`"
+                    },
+                    {
+                      "name": "measure(on_time_rate_pct)",
+                      "expression": "MEASURE(`on_time_rate_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Daily On-time Rate Trend"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2457C5"
+                ]
+              },
+              "widgetType": "line",
+              "encodings": {
+                "x": {
+                  "fieldName": "dispatch_date",
+                  "format": {
+                    "date": "locale-short-month",
+                    "type": "date"
+                  },
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(on_time_rate_pct)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 8,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "delay_reasons_pie",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "delay_reasons",
+                  "fields": [
+                    {
+                      "name": "sum(delay_count)",
+                      "expression": "SUM(`delay_count`)"
+                    },
+                    {
+                      "name": "delay_reason",
+                      "expression": "`delay_reason`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Delay Reasons Breakdown"
+              },
+              "version": 3,
+              "widgetType": "pie",
+              "encodings": {
+                "angle": {
+                  "fieldName": "sum(delay_count)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "displayName": "Delayed Deliveries"
+                },
+                "color": {
+                  "fieldName": "delay_reason",
+                  "scale": {
+                    "sort": {
+                      "by": "angle-reversed"
+                    },
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 4,
+            "width": 4,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "late_by_hub",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "13c5f03b",
+                  "fields": [
+                    {
+                      "name": "origin_hub_name",
+                      "expression": "`origin_hub_name`"
+                    },
+                    {
+                      "name": "sum(late_deliveries)",
+                      "expression": "SUM(`late_deliveries`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Late Deliveries by Hub"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#F97316"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "origin_hub_name",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(late_deliveries)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "ontime_by_route_type",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "13c5f03b",
+                  "fields": [
+                    {
+                      "name": "route_type",
+                      "expression": "`route_type`"
+                    },
+                    {
+                      "name": "measure(on_time_rate_pct)",
+                      "expression": "MEASURE(`on_time_rate_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "On-time Rate by Route Type"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#0E9594"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "route_type",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(on_time_rate_pct)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "routes_drivers",
+      "displayName": "Routes and Drivers",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_total_routes",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1617dc56",
+                  "fields": [
+                    {
+                      "name": "countdistinct(route_id)",
+                      "expression": "COUNT(DISTINCT `route_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Routes"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "countdistinct(route_id)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1B2A4A",
+                "dark": "#1B2A4A"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_lowest_route_ontime",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1617dc56",
+                  "fields": [
+                    {
+                      "name": "min(on_time_rate_percentage)",
+                      "expression": "MIN(`on_time_rate_percentage`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Lowest Route On-time Rate %"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "min(on_time_rate_percentage)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#F97316",
+                "dark": "#F97316"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_total_drivers",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "28ec5f1c",
+                  "fields": [
+                    {
+                      "name": "countdistinct(driver_id)",
+                      "expression": "COUNT(DISTINCT `driver_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Drivers"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "countdistinct(driver_id)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#2457C5",
+                "dark": "#2457C5"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_drivers_below_70",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "28ec5f1c",
+                  "fields": [
+                    {
+                      "name": "measure(drivers_below_70_ontime)",
+                      "expression": "MEASURE(`drivers_below_70_ontime`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Drivers Below 70% On-time"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(drivers_below_70_ontime)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#7C3AED",
+                "dark": "#7C3AED"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "ontime_by_route",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1617dc56",
+                  "fields": [
+                    {
+                      "name": "destination_city",
+                      "expression": "`destination_city`"
+                    },
+                    {
+                      "name": "avg(on_time_rate_percentage)",
+                      "expression": "AVG(`on_time_rate_percentage`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "On-time Rate by Route (Bottlenecks First)"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2457C5"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "destination_city",
+                  "axis": {
+                    "labelAngle": 45
+                  },
+                  "scale": {
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(on_time_rate_percentage)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "delay_by_route",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "1617dc56",
+                  "fields": [
+                    {
+                      "name": "destination_city",
+                      "expression": "`destination_city`"
+                    },
+                    {
+                      "name": "avg(avg_delay_minutes)",
+                      "expression": "AVG(`avg_delay_minutes`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average Delay Minutes by Route"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#F97316"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "destination_city",
+                  "axis": {
+                    "labelAngle": 45
+                  },
+                  "scale": {
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(avg_delay_minutes)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }} min",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "driver_ranking",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "28ec5f1c",
+                  "fields": [
+                    {
+                      "name": "avg(on_time_rate_percentage)",
+                      "expression": "AVG(`on_time_rate_percentage`)"
+                    },
+                    {
+                      "name": "driver_name",
+                      "expression": "`driver_name`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Driver Ranking by On-time Rate"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#0E9594"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "avg(on_time_rate_percentage)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "driver_name",
+                  "scale": {
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "ontime_by_experience",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "28ec5f1c",
+                  "fields": [
+                    {
+                      "name": "experience_years",
+                      "expression": "`experience_years`"
+                    },
+                    {
+                      "name": "avg(on_time_rate_percentage)",
+                      "expression": "AVG(`on_time_rate_percentage`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "On-time Rate by Driver Experience"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#7C3AED"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "experience_years",
+                  "displayName": "Experience (Years)",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "natural-order"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "avg(on_time_rate_percentage)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "vehicles_fleet",
+      "displayName": "Vehicles and Fleet",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_total_vehicles",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cf9f1d85",
+                  "fields": [
+                    {
+                      "name": "countdistinct(vehicle_id)",
+                      "expression": "COUNT(DISTINCT `vehicle_id`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Total Vehicles"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "countdistinct(vehicle_id)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#1B2A4A",
+                "dark": "#1B2A4A"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_breakdown_delays",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cf9f1d85",
+                  "fields": [
+                    {
+                      "name": "sum(breakdown_delays)",
+                      "expression": "SUM(`breakdown_delays`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Breakdown Delays"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "sum(breakdown_delays)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#F97316",
+                "dark": "#F97316"
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_ontime_rate",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cf9f1d85",
+                  "fields": [
+                    {
+                      "name": "measure(on_time_rate_pct)",
+                      "expression": "MEASURE(`on_time_rate_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "On-time Rate %"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(on_time_rate_pct)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#2457C5",
+                "dark": "#2457C5"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_load_utilization",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cf9f1d85",
+                  "fields": [
+                    {
+                      "name": "measure(avg_load_utilization_pct)",
+                      "expression": "MEASURE(`avg_load_utilization_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Average Load Utilization %"
+              },
+              "style": {
+                "fontColor": {
+                  "dark": "#FFFFFF",
+                  "light": "#FFFFFF"
+                }
+              },
+              "version": 2,
+              "widgetType": "counter",
+              "encodings": {
+                "value": {
+                  "fieldName": "measure(avg_load_utilization_pct)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%"
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            },
+            "specExtensions": {
+              "widgetBackgroundColor": {
+                "light": "#22A455",
+                "dark": "#22A455"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 0,
+            "width": 3,
+            "height": 4
+          }
+        },
+        {
+          "widget": {
+            "name": "ontime_by_vehicle_type",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cf9f1d85",
+                  "fields": [
+                    {
+                      "name": "vehicle_type",
+                      "expression": "`vehicle_type`"
+                    },
+                    {
+                      "name": "measure(on_time_rate_pct)",
+                      "expression": "MEASURE(`on_time_rate_pct`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "On-time Rate by Vehicle Type"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#2457C5"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "vehicle_type",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "measure(on_time_rate_pct)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 4,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "late_by_vehicle_type",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cf9f1d85",
+                  "fields": [
+                    {
+                      "name": "vehicle_type",
+                      "expression": "`vehicle_type`"
+                    },
+                    {
+                      "name": "sum(late_deliveries)",
+                      "expression": "SUM(`late_deliveries`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Late Deliveries by Vehicle Type"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#F97316"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "vehicle_type",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "y-reversed"
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "sum(late_deliveries)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "label": {
+                  "display": {
+                    "type": "all"
+                  },
+                  "show": true
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 4,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "breakdown_by_vehicle",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cf9f1d85",
+                  "fields": [
+                    {
+                      "name": "sum(breakdown_delays)",
+                      "expression": "SUM(`breakdown_delays`)"
+                    },
+                    {
+                      "name": "registration_number",
+                      "expression": "`registration_number`"
+                    }
+                  ],
+                  "filters": [
+                    {
+                      "expression": "`breakdown_delays` > 0"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Breakdown Delays by Vehicle"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#7C3AED"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "sum(breakdown_delays)",
+                  "format": {
+                    "abbreviation": "none",
+                    "type": "number-plain"
+                  },
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "registration_number",
+                  "scale": {
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 12,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "load_utilization_by_vehicle",
+            "queries": [
+              {
+                "name": "main_query",
+                "query": {
+                  "datasetName": "cf9f1d85",
+                  "fields": [
+                    {
+                      "name": "measure(avg_load_utilization_pct)",
+                      "expression": "MEASURE(`avg_load_utilization_pct`)"
+                    },
+                    {
+                      "name": "registration_number",
+                      "expression": "`registration_number`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "frame": {
+                "showTitle": true,
+                "title": "Load Utilization by Vehicle"
+              },
+              "version": 3,
+              "mark": {
+                "colors": [
+                  "#22A455"
+                ]
+              },
+              "widgetType": "bar",
+              "encodings": {
+                "x": {
+                  "fieldName": "measure(avg_load_utilization_pct)",
+                  "format": {
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "places": 2,
+                      "type": "exact"
+                    },
+                    "type": "number-plain"
+                  },
+                  "formatTemplate": "{{ @formatted }}%",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "y": {
+                  "fieldName": "registration_number",
+                  "scale": {
+                    "categorySize": {
+                      "number": 15,
+                      "type": "number-of-categories"
+                    },
+                    "type": "categorical",
+                    "sort": {
+                      "by": "x-reversed"
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main_query"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 12,
+            "width": 6,
+            "height": 8
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "global_filters",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "dispatch_date_filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdc931f3e967ac9cb72c3ac06_dispatch_date",
+                "query": {
+                  "datasetName": "13c5f03b",
+                  "fields": [
+                    {
+                      "name": "dispatch_date",
+                      "expression": "`dispatch_date`"
+                    },
+                    {
+                      "name": "dispatch_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1ce0231a4db9a7a9404f4a98fc_dispatch_date",
+                "query": {
+                  "datasetName": "delay_reasons",
+                  "fields": [
+                    {
+                      "name": "dispatch_date",
+                      "expression": "`dispatch_date`"
+                    },
+                    {
+                      "name": "dispatch_date_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Dispatch Date"
+              },
+              "widgetType": "filter-date-range-picker",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "dispatch_date",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdc931f3e967ac9cb72c3ac06_dispatch_date"
+                  },
+                  {
+                    "fieldName": "dispatch_date",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1ce0231a4db9a7a9404f4a98fc_dispatch_date"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "hub_filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdc931f3e967ac9cb72c3ac06_origin_hub_name",
+                "query": {
+                  "datasetName": "13c5f03b",
+                  "fields": [
+                    {
+                      "name": "origin_hub_name",
+                      "expression": "`origin_hub_name`"
+                    },
+                    {
+                      "name": "origin_hub_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdd121468bc0e606030127090_origin_hub_name",
+                "query": {
+                  "datasetName": "1617dc56",
+                  "fields": [
+                    {
+                      "name": "origin_hub_name",
+                      "expression": "`origin_hub_name`"
+                    },
+                    {
+                      "name": "origin_hub_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdcd715468a545f4e038499c2_hub_name",
+                "query": {
+                  "datasetName": "28ec5f1c",
+                  "fields": [
+                    {
+                      "name": "hub_name",
+                      "expression": "`hub_name`"
+                    },
+                    {
+                      "name": "hub_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdd4b1aa3bc746eac5449ede8_hub_name",
+                "query": {
+                  "datasetName": "cf9f1d85",
+                  "fields": [
+                    {
+                      "name": "hub_name",
+                      "expression": "`hub_name`"
+                    },
+                    {
+                      "name": "hub_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1ce0231a4db9a7a9404f4a98fc_origin_hub_name",
+                "query": {
+                  "datasetName": "delay_reasons",
+                  "fields": [
+                    {
+                      "name": "origin_hub_name",
+                      "expression": "`origin_hub_name`"
+                    },
+                    {
+                      "name": "origin_hub_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Hub"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "origin_hub_name",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdc931f3e967ac9cb72c3ac06_origin_hub_name"
+                  },
+                  {
+                    "fieldName": "origin_hub_name",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdd121468bc0e606030127090_origin_hub_name"
+                  },
+                  {
+                    "fieldName": "hub_name",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdcd715468a545f4e038499c2_hub_name"
+                  },
+                  {
+                    "fieldName": "hub_name",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdd4b1aa3bc746eac5449ede8_hub_name"
+                  },
+                  {
+                    "fieldName": "origin_hub_name",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1ce0231a4db9a7a9404f4a98fc_origin_hub_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "route_type_filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdc931f3e967ac9cb72c3ac06_route_type",
+                "query": {
+                  "datasetName": "13c5f03b",
+                  "fields": [
+                    {
+                      "name": "route_type",
+                      "expression": "`route_type`"
+                    },
+                    {
+                      "name": "route_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdd121468bc0e606030127090_route_type",
+                "query": {
+                  "datasetName": "1617dc56",
+                  "fields": [
+                    {
+                      "name": "route_type",
+                      "expression": "`route_type`"
+                    },
+                    {
+                      "name": "route_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1ce0231a4db9a7a9404f4a98fc_route_type",
+                "query": {
+                  "datasetName": "delay_reasons",
+                  "fields": [
+                    {
+                      "name": "route_type",
+                      "expression": "`route_type`"
+                    },
+                    {
+                      "name": "route_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Route Type"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "route_type",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdc931f3e967ac9cb72c3ac06_route_type"
+                  },
+                  {
+                    "fieldName": "route_type",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdd121468bc0e606030127090_route_type"
+                  },
+                  {
+                    "fieldName": "route_type",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1ce0231a4db9a7a9404f4a98fc_route_type"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "route_filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdd121468bc0e606030127090_destination_city",
+                "query": {
+                  "datasetName": "1617dc56",
+                  "fields": [
+                    {
+                      "name": "destination_city",
+                      "expression": "`destination_city`"
+                    },
+                    {
+                      "name": "destination_city_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Route (Destination City)"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "destination_city",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdd121468bc0e606030127090_destination_city"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "driver_filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdcd715468a545f4e038499c2_driver_name",
+                "query": {
+                  "datasetName": "28ec5f1c",
+                  "fields": [
+                    {
+                      "name": "driver_name",
+                      "expression": "`driver_name`"
+                    },
+                    {
+                      "name": "driver_name_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Driver"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "driver_name",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdcd715468a545f4e038499c2_driver_name"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "vehicle_type_filter",
+            "queries": [
+              {
+                "name": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdd4b1aa3bc746eac5449ede8_vehicle_type",
+                "query": {
+                  "datasetName": "cf9f1d85",
+                  "fields": [
+                    {
+                      "name": "vehicle_type",
+                      "expression": "`vehicle_type`"
+                    },
+                    {
+                      "name": "vehicle_type_associativity",
+                      "expression": "COUNT_IF(`associative_filter_predicate_group`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "scale": {
+                "sort": {
+                  "by": "natural-order"
+                },
+                "type": "categorical"
+              },
+              "version": 2,
+              "frame": {
+                "showTitle": true,
+                "title": "Vehicle Type"
+              },
+              "widgetType": "filter-multi-select",
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "vehicle_type",
+                    "queryName": "dashboards/01f1ef1b9138138aaa64c8278854e28c/datasets/01f1ef1bdd4b1aa3bc746eac5449ede8_vehicle_type"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 0,
+            "width": 2,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#EBEBEB",
+        "dark": "#1A1D21"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FCFCFD",
+        "dark": "#22252A"
+      },
+      "widgetBorderColor": {
+        "light": "#FCFCFD",
+        "dark": "#22252A"
+      },
+      "visualizationColors": [
+        "#1B2A4A",
+        "#2457C5",
+        "#0E9594",
+        "#7C3AED",
+        "#F97316",
+        "#22A455"
+      ],
+      "widgetHeaderAlignment": "ALIGNMENT_UNSPECIFIED",
+      "fontSettings": {
+        "base": {
+          "fontFamily": "Inter"
+        },
+        "widgetTitle": {
+          "fontFamily": "Poppins",
+          "fontWeight": 600
+        }
+      }
+    },
+    "applyModeEnabled": false
+  }
+}
